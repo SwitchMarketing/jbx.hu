@@ -46,6 +46,14 @@ class ShopProducts extends BaseController
 			$directChildren = $this->getDirectChildren($categories, $categoryId);
 		}
 
+		if ($showCategoryCards && !empty($directChildren)) {
+			// ha egy kártya alatt (al-al-kategóriákkal együtt) csak egy termék van, a kártya rögtön a termékre vigyen
+			$singleProductUrls = $this->resolveSingleProductUrls($directChildren, $categories, $activeVariantStates);
+			foreach ($directChildren as $child) {
+				$child->single_product_url = $singleProductUrls[(int) $child->unas_id] ?? null;
+			}
+		}
+
 		// termékek lekérése
 		// a lapozóhoz szükséges paraméterek
 		$itemsPerPage = 12;
@@ -1035,6 +1043,96 @@ class ShopProducts extends BaseController
 		}
 
 		return $visible;
+	}
+
+	/**
+	 * Azoknak a kártyáknak (kategóriáknak) a termék URL-je, amelyek alatt — az összes
+	 * al-kategóriát is beleszámolva — pontosan egy aktív termék van.
+	 *
+	 * @return array<int, string> unas_id => termék URL
+	 */
+	private function resolveSingleProductUrls(array $cardCategories, array $categories, array $activeVariantStates): array
+	{
+		$childrenByParent = [];
+		foreach ($categories as $category) {
+			$childrenByParent[(int) ($category->parent_id ?? 0)][] = (int) $category->unas_id;
+		}
+
+		// minden kártyához az összes leszármazott kategória (önmagával együtt)
+		$rootByCategoryId = [];
+		foreach ($cardCategories as $card) {
+			$rootId = (int) $card->unas_id;
+			$queue = [$rootId];
+			while ($queue) {
+				$current = array_shift($queue);
+				if (isset($rootByCategoryId[$current])) {
+					continue;
+				}
+				$rootByCategoryId[$current] = $rootId;
+				foreach ($childrenByParent[$current] ?? [] as $childId) {
+					$queue[] = $childId;
+				}
+			}
+		}
+
+		if (empty($rootByCategoryId)) {
+			return [];
+		}
+
+		$db = \Config\Database::connect('shop');
+		$quotedStates = implode(', ', array_map(static fn ($state) => $db->escape($state), $activeVariantStates));
+
+		// ugyanaz a reprezentatív variáns, mint a terméklistában (akciós, majd legolcsóbb)
+		$masters = $db->table('product_masters pm')
+			->select([
+				'pm.category_id',
+				'pm.slug AS master_slug',
+				'categories.path AS category_path',
+				"(SELECT pv.slug FROM product_variants pv
+					WHERE pv.master_id = pm.id AND pv.state IN ({$quotedStates})
+					ORDER BY
+						CASE WHEN pv.discount_price IS NOT NULL AND pv.discount_price > 0 AND pv.discount_price < pv.price THEN 0 ELSE 1 END ASC,
+						CASE WHEN pv.price > 0 THEN 0 ELSE 1 END ASC,
+						CASE
+							WHEN pv.discount_price IS NOT NULL AND pv.discount_price > 0 AND pv.discount_price < pv.price
+							THEN pv.discount_price
+							ELSE pv.price
+						END ASC,
+						pv.id ASC
+					LIMIT 1) AS variant_slug",
+			], false)
+			->join('category_tree AS categories', 'categories.unas_id = pm.category_id', 'left')
+			->where('pm.state', ProductMasterModel::STATE_ACTIVE)
+			->whereIn('pm.category_id', array_keys($rootByCategoryId))
+			->where("EXISTS (SELECT 1 FROM product_variants pv WHERE pv.master_id = pm.id AND pv.state IN ({$quotedStates}))", null, false)
+			->get()
+			->getResult();
+
+		$mastersByRoot = [];
+		foreach ($masters as $master) {
+			$rootId = $rootByCategoryId[(int) $master->category_id] ?? null;
+			if ($rootId !== null) {
+				$mastersByRoot[$rootId][] = $master;
+			}
+		}
+
+		$urls = [];
+		foreach ($mastersByRoot as $rootId => $rootMasters) {
+			if (count($rootMasters) !== 1) {
+				continue;
+			}
+
+			$master = $rootMasters[0];
+			$categoryPath = trim((string) ($master->category_path ?? ''), '/');
+			$masterSlug = trim((string) ($master->master_slug ?? ''), '/');
+			$variantSlug = trim((string) ($master->variant_slug ?? ''), '/');
+
+			if ($categoryPath !== '' && $masterSlug !== '' && $variantSlug !== '') {
+				$urls[$rootId] = base_url('termekek/' . $categoryPath . '/' . $masterSlug . '/' . $variantSlug);
+			}
+		}
+
+		return $urls;
 	}
 
 	private function filterVisibleCategories(array $categories, array $visibleCategoryIds): array

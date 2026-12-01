@@ -38,11 +38,12 @@
           <div class="row g-4 justify-content-center shop-categories-grid">
             <?php if (isset($categories) && is_array($categories) && count($categories) > 0): ?>
               <?php foreach ($categories as $index => $category): ?>
-                <?php $categoryUrl = base_url('termekek/' . ($category->path ?? $category->slug)); ?>
+                <?php $isSingleProduct = !empty($category->single_product_url); ?>
+                <?php $categoryUrl = $isSingleProduct ? $category->single_product_url : base_url('termekek/' . ($category->path ?? $category->slug)); ?>
                 <?php $imageFile = !empty($category->image) ? $category->image : (!empty($category->default_image) ? $category->default_image : null); ?>
                 <div class="col-lg-4 col-md-6">
                   <article class="category-card" style="--card-delay: <?php echo ((int) $index) * 80; ?>ms;">
-                    <a class="category-card__media<?php echo !empty($imageFile) ? ' category-card__media--with-image' : ''; ?>" href="<?php echo $categoryUrl; ?>" aria-label="<?php echo esc($category->name); ?> kategória megnyitása">
+                    <a class="category-card__media<?php echo !empty($imageFile) ? ' category-card__media--with-image' : ''; ?>" href="<?php echo $categoryUrl; ?>" aria-label="<?php echo esc($category->name); ?> <?php echo $isSingleProduct ? 'termék' : 'kategória'; ?> megnyitása">
                       <?php if (!empty($imageFile)): ?>
                         <?php $imageSrc = preg_match('#^https?://#i', (string) $imageFile) ? $imageFile : base_url('imgs/products/' . ltrim((string) $imageFile, '/')); ?>
                         <img src="<?php echo $imageSrc; ?>" alt="<?php echo esc($category->name); ?>" loading="lazy">
