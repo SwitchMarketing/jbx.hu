@@ -24,6 +24,10 @@ use CodeIgniter\HotReloader\HotReloader;
  */
 
 Events::on('pre_system', static function () {
+    // A json_encode a lebegőpontos számokat a legrövidebb pontos alakban írja (19894.9, nem 19894.900000000001…).
+    // Ez a PHP alapértéke; az éles szerver php.ini-je eltér tőle.
+    ini_set('serialize_precision', '-1');
+
     if (ENVIRONMENT !== 'testing') {
         if (ini_get('zlib.output_compression')) {
             throw FrameworkException::forEnabledZlibOutputCompression();
