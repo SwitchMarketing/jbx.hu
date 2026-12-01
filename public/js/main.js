@@ -1004,13 +1004,42 @@ var App = {
           $(btn).attr('disabled', false);
         },
         success: function(response) {
-          if(response.success) {  
-            self.showCartAlert(response.message, 'success');            
+          if(response.success) {
+            self.pushEcommerce(response.ecommerce);
+            self.showCartAlert(response.message, 'success');
           }
         }
       });
 
     }
+  },
+
+  /**
+   * GA4 e-commerce esemény a dataLayerbe (GTM) — a szerver által összeállított { event, ecommerce } objektum
+   */
+  pushEcommerce: function(payload, callback) {
+    if (!payload || !payload.event || !payload.ecommerce) {
+      if (callback) callback();
+      return;
+    }
+
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ ecommerce: null });
+
+    // ha utána oldal-újratöltés jön, megvárjuk, amíg a GTM elküldi az eseményt (max. 1 mp)
+    if (callback) {
+      if (!window.google_tag_manager) {
+        window.dataLayer.push(payload);
+        callback();
+        return;
+      }
+      let done = false;
+      const finish = () => { if (!done) { done = true; callback(); } };
+      payload = Object.assign({}, payload, { eventCallback: finish, eventTimeout: 1000 });
+      setTimeout(finish, 1200);
+    }
+
+    window.dataLayer.push(payload);
   },
 
   removeFromCart: function(btn) {
@@ -1034,7 +1063,7 @@ var App = {
           $(btn).attr('disabled', false);
         },
         success: function(response) {
-          window.location.reload();
+          self.pushEcommerce(response && response.ecommerce, () => window.location.reload());
         }
       });
 
@@ -1089,7 +1118,7 @@ var App = {
       },
       success: function(response) {
         if(response.success) {
-          window.location.reload();
+          self.pushEcommerce(response.ecommerce, () => window.location.reload());
         } else {
           self.showCartAlert('A mennyiség frissítése sikertelen.', 'danger');
         }

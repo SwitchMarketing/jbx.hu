@@ -19,3 +19,4 @@
         endif; ?>
     </div>
 </main>
+<?php echo $ecommerceScript ?? ''; ?>

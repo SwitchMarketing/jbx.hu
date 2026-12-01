@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\BuildPage;
+use App\Libraries\Ecommerce;
 
 class ShopCart extends BaseController
 {
@@ -190,7 +191,10 @@ class ShopCart extends BaseController
 				'cartTotal' => $cartTotal,
 				'cartNetTotal' => $cartNetTotal,
 				'cartVat' => $cartVat,
-				'vatRatePercent' => $vatRatePercent
+				'vatRatePercent' => $vatRatePercent,
+				'ecommerceScript' => count($cartItems)
+					? Ecommerce::script('view_cart', Ecommerce::payload(Ecommerce::itemsFromCartRows($cartItems)))
+					: '',
 
             ]
         ];
@@ -309,7 +313,9 @@ class ShopCart extends BaseController
 		return $this->response->setStatusCode(200)->setJSON([
 			'success' => true,
 			'lineId' => $item->id ?? null,
-			'message' => $productName . ' hozzáadva a kosárhoz.'
+			'message' => $productName . ' hozzáadva a kosárhoz.',
+			// csak a most hozzáadott mennyiség
+			'ecommerce' => $item ? Ecommerce::event('add_to_cart', Ecommerce::payload([Ecommerce::itemFromCartRow($item, $qty)])) : null,
 		]);
 
 	}
@@ -343,9 +349,20 @@ class ShopCart extends BaseController
 			'qty' => $qty
 		]);
 
+		// a különbözet add_to_cart vagy remove_from_cart eseményként
+		$diff = $qty - (int) $item->qty;
+		$ecommerce = null;
+		if ($diff !== 0) {
+			$ecommerce = Ecommerce::event(
+				$diff > 0 ? 'add_to_cart' : 'remove_from_cart',
+				Ecommerce::payload([Ecommerce::itemFromCartRow($item, abs($diff))])
+			);
+		}
+
 		return $this->response->setStatusCode(200)->setJSON([
 			'success' => true,
-			'message' => $item->name . ' mennyisége frissítve.'
+			'message' => $item->name . ' mennyisége frissítve.',
+			'ecommerce' => $ecommerce,
 		]);
 
 	}
@@ -387,7 +404,8 @@ class ShopCart extends BaseController
 
 		return $this->response->setStatusCode(200)->setJSON([
 			'success' => true,
-			'message' => $item->name . ' eltávolítva a kosárból.'
+			'message' => $item->name . ' eltávolítva a kosárból.',
+			'ecommerce' => Ecommerce::event('remove_from_cart', Ecommerce::payload([Ecommerce::itemFromCartRow($item)])),
 		]);
 
 	}	
