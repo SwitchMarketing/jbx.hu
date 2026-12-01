@@ -10,6 +10,7 @@ echo $this->include('xguard/solutions');
 echo $this->include('xguard/xtray');
 echo $this->include('xguard/modular');
 echo $this->include('xguard/features');
+echo $this->include('shared/products-strip');
 // echo $this->include('xguard/video');
 // echo $this->include('xguard/accessories');
 // echo $this->include('xguard/gallery');

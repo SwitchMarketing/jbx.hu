@@ -1,4 +1,4 @@
-<div class="col-lg-4 mb-4">
+<div class="<?php echo esc($wrapperClass ?? 'col-lg-4 mb-4'); ?>">
     <?php
         $item = $item ?? (object) [];
         $categoryPath = trim((string) ($item->category_path ?? ''), '/');
