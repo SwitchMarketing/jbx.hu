@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\BuildPage;
+use App\Libraries\FeaturedProducts;
 
 class Products extends BaseController
 {
@@ -22,6 +23,7 @@ class Products extends BaseController
 				'section' => 'product'		
 			],
 			'body' => [ 
+				'productsStrip' => FeaturedProducts::forCategorySlug('gepbiztonsagi-kerites'),
 				'types' => $this->xGuardTypes(),
 				'products' => product_options(1),
 				'pdfs' => [
@@ -79,6 +81,7 @@ class Products extends BaseController
 				'section' => 'product'		
 			],
 			'body' => [ 
+				'productsStrip' => FeaturedProducts::forCategorySlug('kabeltalca-rendszer'),
 				'products' => product_options(2),
 				'pdfs' => [
 					[
@@ -112,6 +115,7 @@ class Products extends BaseController
 				'section' => 'product'		
 			],
 			'body' => [ 
+				'productsStrip' => FeaturedProducts::forCategorySlug('uetkoezesvedelem'),
 				'products' => product_options(3),
 				'pdfs' => [
 					[
@@ -149,6 +153,7 @@ class Products extends BaseController
 				'section' => 'product'		
 			],
 			'body' => [ 
+				'productsStrip' => FeaturedProducts::forCategorySlug('raktarbiztonsag'),
 				'products' => product_options(4),
 				'pdfs' => [
 					[

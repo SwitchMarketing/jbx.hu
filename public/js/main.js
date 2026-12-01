@@ -8,6 +8,7 @@ var App = {
   init: function () {
     //this.stickyHeader();
     this.heroSlider();
+    this.productsStripSlider();
     this.testimonialsSlider();
     this.toggleDarkMode();
     this.toggleMobileMenu();
@@ -55,6 +56,35 @@ var App = {
         navContainer: ".f-2-s-nav",
       });
     }
+  },
+
+  /**
+   * „Termékeink” sáv a termékcsalád-oldalakon
+   */
+  productsStripSlider: function () {
+    if (!$(".products-strip__slider")[0]) {
+      return;
+    }
+
+    $(".products-strip__slider.owl-carousel").owlCarousel({
+      loop: false,
+      nav: true,
+      navText: [
+        "<i class='fa-solid fa-arrow-left'></i>",
+        "<i class='fa-solid fa-arrow-right'></i>",
+      ],
+      navContainer: ".products-strip__nav",
+      dots: false,
+      margin: 24,
+      touchDrag: true,
+      mouseDrag: true,
+      responsive: {
+        0: { items: 1 },
+        576: { items: 2 },
+        992: { items: 3 },
+        1200: { items: 4 },
+      },
+    });
   },
 
   /**
