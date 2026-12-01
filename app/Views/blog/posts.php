@@ -2,6 +2,7 @@
     <div class="container">
         <div class="row">
             <div class="col-lg-8">
+                <h2 class="mb-4">Blog</h2>
                 <?php if (!empty($posts) && is_array($posts)) :
                     foreach ($posts as $post) :
                         echo view('blog/list-item', ['post' => $post]);

@@ -216,7 +216,7 @@ class Home extends BaseController
 			],
 
 			'company_address' => [
-				'label'  => 'székhely',
+				'label'  => 'cím',
 				'rules'  => 'required',
 				'errors' => [
 					'required' => 'A <span>{field}</span> megadása kötelező',

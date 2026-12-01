@@ -3,6 +3,7 @@
     <div class="container">
       <div class="row">
         <div class="col-lg-7">
+          <h2 class="mb-4">Minőségpolitikai nyilatkozat</h2>
           <p class="mb-4">JBX Trade Kft. célja, hogy kiemelkedő minőségű, ellenőrzött és folyamatosan fejlődő, innovatív, magas technológiai színvonalat képviselő a megrendelők igényeihez igazodó, a jogszabályi és szabványi elvárásoknak is megfelelő, gépbiztonsági rendszerek, forgalmazásához, telepítéséhez kapcsolódó szolgáltatás nyújtása, melynek elérése érdekében:</p>
           <ul class="dotted">
             <li class="mb-4">Célunk olyan piacvezető, nemzetközileg elismert, innovatív társasággá válni, ahol mindig a legjobb megoldást keressük, az optimális működés érdekében. Munkatársainktól magas szakmai színvonalú hozzáállást várunk el és ebben a legjobb eszközökkel és munkakörülményekkel támogatjuk őket.</li>
