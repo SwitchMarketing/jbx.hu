@@ -1,5 +1,4 @@
 <main>
-<?php echo view('shared/page-header', ['title' => 'Belépés / regisztráció']); ?>
 <div class="sections">
 
 <section class="gap login-register">

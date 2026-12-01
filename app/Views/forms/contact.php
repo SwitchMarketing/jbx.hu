@@ -10,7 +10,7 @@
         <input type="text" name="company_name" class="form-control" id="contactCompanyName" placeholder="Cégnév *" required>
     </div>
     <div class="row g-0">
-        <input type="text" name="company_address" class="form-control" id="contactCompanyAddress" placeholder="Székhely *" required>
+        <input type="text" name="company_address" class="form-control" id="contactCompanyAddress" placeholder="Cím *" required>
     </div>
     <div class="row g-0">
         <input type="text" name="tax_number" class="form-control" id="contactTaxNumber" placeholder="Adószám *" required>

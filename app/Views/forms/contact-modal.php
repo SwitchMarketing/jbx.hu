@@ -15,8 +15,8 @@
             <input type="text" name="company_name" class="form-control" id="contactModalCompanyName"  placeholder="Cégnév" required>
         </div>
         <div class="form-group col-md-12 mt-3">
-            <label for="contactModalCompanyAddress">Székhely *</label>
-            <input type="text" name="company_address" class="form-control" id="contactModalCompanyAddress"  placeholder="Székhely" required>
+            <label for="contactModalCompanyAddress">Cím *</label>
+            <input type="text" name="company_address" class="form-control" id="contactModalCompanyAddress"  placeholder="Cím" required>
         </div>
         <div class="form-group col-md-12 mt-3">
             <label for="contactModalTaxNumber">Adószám *</label>

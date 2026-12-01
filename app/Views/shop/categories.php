@@ -1,11 +1,11 @@
 <!-- Categories Start -->
 <main class="shop-categories-page">
-<?php echo view('shared/page-header', ['title' => 'Termék Kategóriák']); ?>
 <div class="sections">
     <?php $categoryCount = isset($categories) && is_array($categories) ? count($categories) : 0; ?>
     <section class="gap shop-style-one shop-categories-grid">
         <div class="container shop-container d-flex justify-content-center">
             <div class="shop-content w-100">
+                <h2 class="mb-4">Termék kategóriák</h2>
                 <div class="row g-4 justify-content-center">
                     <?php if (isset($categories) && is_array($categories) && count($categories) > 0): ?>
                         <?php foreach ($categories as $index => $category): ?>
