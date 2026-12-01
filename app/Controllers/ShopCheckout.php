@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\BuildPage;
+use App\Libraries\Ecommerce;
 use Exception;
 use App\Libraries\Mailer;
 
@@ -27,7 +28,7 @@ class ShopCheckout extends BaseController
 
         $cartModel = new \App\Models\ShoppingCartModel();
         $cartItems = $cartModel
-            ->select('id, sku, name, price, unit_price_gross, vat_rate, qty, status')
+            ->select('id, master_id, sku, name, price, unit_price_gross, vat_rate, qty, status')
             ->where('session_id', $session_id)
             ->findAll();
 
@@ -73,7 +74,8 @@ class ShopCheckout extends BaseController
                 'cartNetTotal' => $cartNetTotal,
                 'cartVat'      => $cartVat,
                 'vatRatePercent' => $vatRatePercent,
-                'deliveryInfo' => $deliveryInfo
+                'deliveryInfo' => $deliveryInfo,
+                'ecommerceScript' => Ecommerce::script('begin_checkout', Ecommerce::payload(Ecommerce::itemsFromCartRows($cartItems))),
             ]
         ];
 
@@ -113,9 +115,12 @@ class ShopCheckout extends BaseController
                 $session_id = $this->session->get('cart_session_id');
                 $cartModel = new \App\Models\ShoppingCartModel();
                 $cartItems = $cartModel
-                    ->select('id, sku, name, price, unit_price_gross, vat_rate, qty, status, variant_id')
+                    ->select('id, master_id, sku, name, price, unit_price_gross, vat_rate, qty, status, variant_id')
                     ->where('session_id', $session_id)
                     ->findAll();
+
+                // GA4 itemek még az ár-felülírás előtt (nettó egységár)
+                $ecommerceItems = Ecommerce::itemsFromCartRows($cartItems);
 
                 foreach ($cartItems as $item) {
                     $linePrice = (float)($item->price ?? 0);
@@ -211,6 +216,11 @@ class ShopCheckout extends BaseController
 
                 $this->session->setFlashdata('orderSuccess', '1');
 
+                // a purchase eseményt a köszönőoldal küldi el — flashdata, így újratöltéskor nem duplázódik
+                $purchase = Ecommerce::payload($ecommerceItems, ['transaction_id' => (string) $order_id]);
+                $purchase['tax'] = shop_price_breakdown($purchase['value'])->vat;
+                $this->session->setFlashdata('ecommercePurchase', $purchase);
+
                 $response->success = true;
                 $response->title = 'Sikeres megrendelés!';
                 $response->message = 'Hamarosan keresni fogjuk a megadott elérhetőségeken.';
@@ -245,11 +255,16 @@ class ShopCheckout extends BaseController
         $cartModel->where('session_id', $session_id)->delete();
         $this->session->remove('cart_session_id');
 
+        $purchase = $this->session->getFlashdata('ecommercePurchase');
+
         $data = [
             'header' => [
                 'section'  => 'contact',
                 'title'    => page_title('Sikeres megrendelés'),
                 'og_title' => page_title('Sikeres megrendelés'),
+            ],
+            'body' => [
+                'ecommerceScript' => is_array($purchase) ? Ecommerce::script('purchase', $purchase) : '',
             ]
         ];
 

@@ -14,3 +14,4 @@
     </div>
 </section>
 </main>
+<?php echo $ecommerceScript ?? ''; ?>

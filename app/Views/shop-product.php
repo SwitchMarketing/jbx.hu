@@ -138,3 +138,5 @@ window.JBX_INITIAL_VARIANT = <?php echo json_encode(
 ); ?>;
 </script>
 <?php endif; ?><?php echo product_json_ld($product, current_url()); ?>
+
+<?php echo $ecommerceScript ?? ''; ?>

@@ -79,3 +79,4 @@
 
     </div>
 </main>
+<?php echo $ecommerceScript ?? ''; ?>

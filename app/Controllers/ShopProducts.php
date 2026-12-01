@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\BuildPage;
+use App\Libraries\Ecommerce;
 
 use App\Models\CategoryTreeModel;
 use App\Models\ProductMasterModel;
@@ -338,6 +339,15 @@ class ShopProducts extends BaseController
 				'optionMatrix'=> $optionMatrix,
 				'masterSlug'  => $master->slug,
 				'initialVariantPayload' => $initialVariantPayload,
+				'ecommerceScript' => Ecommerce::script('view_item', Ecommerce::payload([
+					Ecommerce::item(
+						(string) $variant->sku,
+						(string) ($variant->name ?? $product->name ?? $master->name),
+						Ecommerce::variantUnitPriceNet($variant),
+						1,
+						(int) $master->id
+					),
+				])),
             ]
         ];
 
